@@ -1,0 +1,25 @@
+{
+ "name": "झिलमिल: आख़िरी दीया",
+ "short_name": "झिलमिल",
+ "start_url": "./index.html",
+ "scope": "./",
+ "display": "fullscreen",
+ "orientation": "landscape",
+ "background_color": "#2b1030",
+ "theme_color": "#2b1030",
+ "lang": "hi",
+ "icons": [
+  {
+   "src": "icon192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "any maskable"
+  },
+  {
+   "src": "icon512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any maskable"
+  }
+ ]
+}

@@ -1,0 +1,4 @@
+// C <-> C++ <-> Rust पुल
+float w_top(float x,float z,float y,float up){ return topAt(x,z,y,up,0); } float w_h(float x,float z){return hAt(x,z);} int w_push(float*x,float*z,float y,float h,float r,float st){ return push(x,z,y,h,r,st,0); } float w_sn(float x){return sn(x);} float w_at2(float y,float x){return at2(y,x);} float w_sq(float x){return sq(x);} float w_wave(float x,float z){return waveH(x,z);}
+float*w_road(int k){return &RD[k][0][0];} int w_roadn(int k){return RN[k];}
+static float PEDS[600][2]; float*w_peds(int*n){ int c=0; for(int i=0;i<NA&&c<590;i++)if(AC[i].on>0&&!(i==0&&inV>=0)&&(int)AC[i].mode!=2){PEDS[c][0]=AC[i].x;PEDS[c++][1]=AC[i].z;} if(inV>=0){PEDS[c][0]=VH[inV].x;PEDS[c++][1]=VH[inV].z;} for(int i=0;i<NAN_&&c<390;i++)if(AN_[i].on>0){PEDS[c][0]=AN_[i].x;PEDS[c++][1]=AN_[i].z;} *n=c; return &PEDS[0][0]; }
