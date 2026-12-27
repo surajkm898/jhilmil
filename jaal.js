@@ -20,10 +20,11 @@ const RTC = {
       else if (m.type === 'CANDIDATE') { const p = R.P[n]; if (!p) return; if (p.rd) p.pc.addIceCandidate(m.payload.candidate).catch(() => { }); else p.q.push(m.payload.candidate); }
       else if (m.type === 'EXPIRE' || m.type === 'LEAVE') { const p = R.P[n]; if (p && (!p.ch || p.ch.readyState !== 'open')) drop(n); } } catch (x) { console.warn('jaal', x && x.message); } };
     const hook = w => { R.ws = w; w.onmessage = onmsg; w.onerror = () => { }; w.onclose = () => { if (!R.dead) setTimeout(async () => { if (R.dead) return; try { const q = await open(R.slot); if (q) hook(q); else R.ws = null; } catch { if (!R.dead) setTimeout(() => w.onclose && w.onclose(), 4000); } }, 1500); }; }; hook(ws);
-    R.hb = setInterval(() => out({ type: 'HEARTBEAT' }), 5000); for (let n = 1; n <= MAXP; n++) if (n !== R.slot) offer(n).catch(() => { }); addEventListener('pagehide', () => R.leave && R.leave());
+    R.hb = setInterval(() => out({ type: 'HEARTBEAT' }), 5000);
+    R.re = setInterval(() => { for (let n = 1; n <= MAXP; n++) { if (n === R.slot) continue; const p = R.P[n]; if (!p || (!p.rd && Date.now() - p.born > 5000)) offer(n).catch(() => { }); } }, 5000); for (let n = 1; n <= MAXP; n++) if (n !== R.slot) offer(n).catch(() => { }); addEventListener('pagehide', () => R.leave && R.leave());
     R.self = 's' + R.slot; R.peers = () => Object.values(R.P).filter(p => p.presence && p.ch && p.ch.readyState === 'open'); R.presence = async o => { R.me = o; const s = JSON.stringify(o); for (const k in R.P) { const c = R.P[k].ch; if (c && c.readyState === 'open' && c.bufferedAmount < 60000) c.send(s); } };
     R.setMic = async on => { if (on && !R.stream) { R.stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } }); R.track = R.stream.getAudioTracks()[0]; if (ac) try { R.myAn = ac.createAnalyser(); R.myAn.fftSize = 256; R.myBuf = new Uint8Array(256); ac.createMediaStreamSource(R.stream).connect(R.myAn); } catch { } } R.mic = on ? R.track : null; for (const k in R.P) { const t = R.P[k].tx; if (t) t.sender.replaceTrack(R.mic).catch(() => { }); } if (!on && R.stream) { R.stream.getTracks().forEach(t => t.stop()); R.stream = R.track = null; R.myAn = null; } };
-    R.leave = () => { R.dead = 1; clearInterval(R.hb); try { R.ws && R.ws.close(1000, 'bye'); } catch { } if (R.stream) R.stream.getTracks().forEach(t => t.stop()); for (const k in R.P) drop(k); R.leave = null; };
+    R.leave = () => { R.dead = 1; clearInterval(R.hb); clearInterval(R.re); try { R.ws && R.ws.close(1000, 'bye'); } catch { } if (R.stream) R.stream.getTracks().forEach(t => t.stop()); for (const k in R.P) drop(k); R.leave = null; };
     return R;
   }
 };
